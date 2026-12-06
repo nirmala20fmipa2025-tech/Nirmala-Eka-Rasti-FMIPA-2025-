@@ -1,4 +1,5 @@
-﻿# Menggambar Plot 3D dengan EMT
+{% raw %}
+# Menggambar Plot 3D dengan EMT
 Nama: [isi nama]   NIM: [isi NIM]   Kelas: [isi kelas]
 
 
@@ -1809,3 +1810,4 @@ pengamatan di bawah masing-masing perintah; (3) simpan notebook dengan NIM pada 
 rapikan dalam MS Word dan unggah ke Google Drive sesuai aturan penamaan berkas.
 
 
+{% endraw %}
