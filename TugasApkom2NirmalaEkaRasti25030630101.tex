@@ -1,0 +1,853 @@
+\documentclass{article}
+
+\usepackage{eumat}
+
+\begin{document}
+\begin{eulernotebook}
+\eulerheading{Pendahuluan dan Pengenalan Cara Kerja Euler Math Toolbox}
+\begin{eulercomment}
+Nama: Nirmala Eka Rasti
+NIM: 25030630101
+Kelas: Matematika F
+
+\end{eulercomment}
+\eulersubheading{1. Pendahuluan}
+\begin{eulercomment}
+Euler Math Toolbox (EMT) adalah sistem terintegrasi yang merupakan perpaduan
+kernel numerik Euler dan program komputer aljabar Maxima.
+
+Bagian numerik, GUI, dan komunikasi dengan Maxima telah dikembangkan oleh R.
+Grothmann, seorang profesor matematika di Universitas Eichstätt, Jerman.
+Banyak algoritma numerik dan pustaka software open source yang digunakan di
+dalamnya.\\
+Maxima adalah program open source yang matang dan sangat kaya untuk
+perhitungan simbolik dan aritmatika tak terbatas. Software ini dikelola oleh
+sekelompok pengembang di internet.\\
+Beberapa program lain (LaTeX, Povray, Tiny C Compiler, Python) dapat digunakan
+di Euler untuk memungkinkan perhitungan yang lebih cepat maupun tampilan atau
+grafik yang lebih baik.
+
+Berkas kerja EMT disebut notebook dan berekstensi .en. Notebook bawaan EMT dapat
+dibuka melalui menu File -\textgreater{} Open Tutorials and Example -\textgreater{} 00 First Steps.en.
+Notebook ini berisi teks penjelasan berwarna hijau, baris perintah EMT berwarna
+merah yang ditandai simbol \textgreater{}, hasil perintah berupa angka, ekspresi matematika,
+atau grafik, serta gambar pendukung.
+
+Tekan [F11] untuk menampilkan atau menyembunyikan jendela grafik, sedangkan
+[Ctrl]+[G] digunakan untuk menyembunyikan jendela grafik. Perpindahan antara
+grafik dan teks dapat dilakukan dengan tombol [TAB]. Teks penjelasan dapat
+diedit melalui Edit -\textgreater{} Edit Comment atau tombol [F5], sedangkan untuk
+menambahkan baris perintah baru, tekan [Shift]+[Ctrl]+[Enter].
+
+\end{eulercomment}
+\eulersubheading{2. Komentar (Teks Uraian)}
+\begin{eulercomment}
+Komentar dapat memuat markup berikut. Tanda * Judul membuat judul, ** Sub-Judul
+membuat subjudul, latex: dan mathjax: menampilkan rumus, maxima: menampilkan
+rumus dari Maxima, URL ditulis langsung atau dengan format "See: url \textbar{} teks",
+image: nama.png menyisipkan gambar dari folder images, dan --- membuat garis
+pemisah. Paragraf dipisahkan dengan baris kosong, baris perintah diawali \textgreater{} dan
+komentar diawali //.
+
+\begin{eulercomment}
+\eulerheading{Judul : membuat judul utama, contoh: * Pengenalan EMT}
+\eulersubheading{Sub-Judul : membuat subjudul, contoh: ** Perhitungan Matematika}
+\begin{eulerformula}
+\[
+F (x) = \int_a^x f (t) \, dt : menampilkan rumus integral
+\]
+\end{eulerformula}
+\begin{eulerformula}
+\[
+\frac{x^2-1}{x-1} = x + 1 : menampilkan persamaan matematika
+\]
+\end{eulerformula}
+\begin{eulercomment}
+maxima: 'integrate(x\textasciicircum{}3,x) = integrate(x\textasciicircum{}3,x) + C : menampilkan perintah
+simbolik\\
+http://www.euler-math-toolbox.de : menampilkan tautan situs web\\
+See: http://www.google.de \textbar{} Google : menampilkan tautan dengan nama tertentu\\
+image: hati.png : menampilkan gambar dari folder images\\
+\end{eulercomment}
+\eulersubheading{}
+\begin{eulercomment}
+Hasil sintaks-sintaks di atas adalah sebagai berikut.
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+F(x) = \int_a^x f(t) \, dt
+\]
+\end{eulerformula}
+\begin{eulerformula}
+\[
+\frac{x^2-1}{x-1} = x + 1
+\]
+\end{eulerformula}
+\begin{eulercomment}
+maxima: 'integrate(x\textasciicircum{}3,x) = integrate(x\textasciicircum{}3,x) + C
+http://www.euler-math-toolbox.de
+See: http://www.google.de \textbar{} Google\\
+\end{eulercomment}
+\eulersubheading{}
+\begin{eulerprompt}
+>// baris perintah diawali dengan >, komentar (keterangan) diawali dengan //
+\end{eulerprompt}
+\eulerheading{3. Baris Perintah}
+\begin{eulercomment}
+EMT berorientasi pada baris perintah. Anda dapat menuliskan satu atau lebih
+perintah dalam satu baris perintah. Setiap perintah harus diakhiri dengan koma
+atau titik koma.
+
+Titik koma menyembunyikan output (hasil) dari perintah.\\
+Sebuah koma mencetak hasilnya.\\
+Setelah perintah terakhir, koma diasumsikan secara otomatis (boleh tidak
+ditulis).
+
+Dalam contoh berikut, kita mendefinisikan variabel r yang diberi nilai 1.25.
+Output dari definisi ini adalah nilai variabel, tetapi karena tanda titik koma
+nilai ini tidak ditampilkan. Pada kedua perintah di belakangnya, hasil
+perhitungan ditampilkan: luas lingkaran (pi*r\textasciicircum{}2) dan keliling lingkaran
+(2*pi*r).
+\end{eulercomment}
+\begin{eulerprompt}
+>r=1.25; pi*r^2, 2*pi*r
+\end{eulerprompt}
+\begin{euleroutput}
+  4.90873852123
+  7.85398163397
+\end{euleroutput}
+\begin{eulercomment}
+Beberapa catatan tentang penulisan sintaks perintah EMT.
+
+Pastikan menggunakan titik desimal, bukan koma desimal untuk bilangan!\\
+Gunakan * untuk perkalian dan \textasciicircum{} untuk eksponen (pangkat).\\
+Seperti biasa, * dan / bersifat lebih kuat daripada + atau -.\\
+\textasciicircum{} mengikat lebih kuat dari *, sehingga pi*r\textasciicircum{}2 merupakan rumus luas lingkaran.\\
+Jika perlu, tambahkan tanda kurung, seperti pada 2\textasciicircum{}(2\textasciicircum{}3).
+
+Perintah r = 1.25 menyimpan nilai ke variabel di EMT. Anda juga dapat menulis r
+:= 1.25, menggunakan spasi sesuka Anda, dan mengakhiri baris perintah dengan
+komentar yang diawali dua garis miring (//).
+\end{eulercomment}
+\begin{eulerprompt}
+>r := 1.25 // Komentar: Menggunakan := sebagai ganti =
+\end{eulerprompt}
+\begin{euleroutput}
+  1.25
+\end{euleroutput}
+\begin{eulercomment}
+Argumen atau input untuk fungsi ditulis di dalam tanda kurung. Fungsi
+trigonometri bekerja dengan radian, dan derajat dapat ditulis dengan simbol °.
+\end{eulercomment}
+\begin{eulerprompt}
+>sin(45°), cos(pi), log(sqrt(E))
+\end{eulerprompt}
+\begin{euleroutput}
+  0.707106781187
+  -1
+  0.5
+\end{euleroutput}
+\begin{eulercomment}
+Untuk merujuk ke hasil sebelumnya dalam baris perintah yang sama, gunakan "\%".
+\end{eulercomment}
+\begin{eulerprompt}
+>(sqrt(5)+1)/2, %^2-%+1 // Memeriksa solusi x^2-x+1=0
+\end{eulerprompt}
+\begin{euleroutput}
+  1.61803398875
+  2
+\end{euleroutput}
+\eulersubheading{Latihan 1: Perhitungan Dasar}
+\begin{eulercomment}
+Contoh 1: Menghitung luas segitiga dengan alas 12 dan tinggi 7. Rumus luas
+segitiga adalah setengah hasil kali alas dan tinggi.
+\end{eulercomment}
+\begin{eulerprompt}
+>alas=12; tinggi=7; luas=alas*tinggi/2, luas
+\end{eulerprompt}
+\begin{euleroutput}
+  42
+  42
+\end{euleroutput}
+\begin{eulercomment}
+Contoh 2: Menghitung nilai fungsi kuadrat f(x)=x\textasciicircum{}2-4x+5 untuk x = 3. Diperoleh
+3\textasciicircum{}2 - 4(3) + 5 = 2.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=3; f=x^2-4*x+5, f
+\end{eulerprompt}
+\begin{euleroutput}
+  2
+  2
+\end{euleroutput}
+\eulerheading{4. Satuan}
+\begin{eulercomment}
+EMT dapat mengubah unit satuan menjadi sistem standar internasional (SI).
+Tambahkan satuan di belakang angka untuk konversi sederhana. Untuk konversi ke
+dan antar unit, EMT menggunakan operator -\textgreater{}.
+\end{eulercomment}
+\begin{eulerprompt}
+>1miles // 1 mil = 1609,344 m
+\end{eulerprompt}
+\begin{euleroutput}
+  1609.344
+\end{euleroutput}
+\begin{eulerprompt}
+>4km -> miles, 4inch -> " mm"
+\end{eulerprompt}
+\begin{euleroutput}
+  2.48548476895
+  101.6 mm
+\end{euleroutput}
+\eulersubheading{Latihan 2: Konversi Satuan}
+\begin{eulercomment}
+Contoh 1: Mengubah kilometer menjadi meter (1 km = 1000 m).
+\end{eulercomment}
+\begin{eulerprompt}
+>5km
+\end{eulerprompt}
+\begin{euleroutput}
+  5000
+\end{euleroutput}
+\begin{eulercomment}
+Contoh 2: Mengubah mil menjadi meter (1 mil = 1609,344 m).
+\end{eulercomment}
+\begin{eulerprompt}
+>2miles
+\end{eulerprompt}
+\begin{euleroutput}
+  3218.688
+\end{euleroutput}
+\begin{eulercomment}
+Contoh 3: Mengubah kilometer menjadi mil.
+\end{eulercomment}
+\begin{eulerprompt}
+>10km -> miles
+\end{eulerprompt}
+\begin{euleroutput}
+  6.21371192237
+\end{euleroutput}
+\begin{eulercomment}
+Contoh 4: Mengubah inci menjadi milimeter (1 inci = 25,4 mm).
+\end{eulercomment}
+\begin{eulerprompt}
+>5inch -> " mm"
+\end{eulerprompt}
+\begin{euleroutput}
+  127 mm
+\end{euleroutput}
+\eulerheading{5. Format Tampilan Nilai}
+\begin{eulercomment}
+EMT menyediakan perintah untuk mengatur banyaknya digit yang ditampilkan.
+Perintah pi menampilkan format standar, long pi lebih panjang, short pi lebih
+sedikit digit, dan fraction pi mencoba menampilkan nilai dalam bentuk pecahan.
+\end{eulercomment}
+\begin{eulerprompt}
+>pi
+\end{eulerprompt}
+\begin{euleroutput}
+  3.14159265359
+\end{euleroutput}
+\begin{eulerprompt}
+>longest pi
+\end{eulerprompt}
+\begin{euleroutput}
+        3.141592653589793 
+\end{euleroutput}
+\begin{eulerprompt}
+>long pi
+\end{eulerprompt}
+\begin{euleroutput}
+  3.14159265359
+\end{euleroutput}
+\begin{eulerprompt}
+>short pi
+\end{eulerprompt}
+\begin{euleroutput}
+  3.1416
+\end{euleroutput}
+\begin{eulerprompt}
+>shortest pi
+\end{eulerprompt}
+\begin{euleroutput}
+     3.1 
+\end{euleroutput}
+\begin{eulerprompt}
+>fraction pi
+\end{eulerprompt}
+\begin{euleroutput}
+  312689/99532
+\end{euleroutput}
+\begin{eulerprompt}
+>short 1200*1.03^10, long E, longest pi
+\end{eulerprompt}
+\begin{euleroutput}
+  1612.7
+  2.71828182846
+        3.141592653589793 
+\end{euleroutput}
+\begin{eulercomment}
+Format tampilan dapat diatur untuk semua perintah selanjutnya. Untuk
+mengembalikan ke format asli gunakan "defformat" atau "reset".
+\end{eulercomment}
+\begin{eulerprompt}
+>longestformat; pi, defformat; pi
+\end{eulerprompt}
+\begin{euleroutput}
+  3.141592653589793
+  3.14159265359
+\end{euleroutput}
+\begin{eulerprompt}
+>1/7+1/4, fraction %
+\end{eulerprompt}
+\begin{euleroutput}
+  0.392857142857
+  11/28
+\end{euleroutput}
+\eulerheading{6. Perintah Multibaris}
+\begin{eulercomment}
+Perintah multi-baris membentang di beberapa baris yang terhubung dengan "..." di
+setiap akhir baris, kecuali baris terakhir. Gunakan [Ctrl]+[Enter] untuk
+menghasilkan tanda pindah baris tersebut, dan [Ctrl]+[Backspace] untuk
+menggabungkan suatu baris ke baris sebelumnya. Tanda ... harus berada di akhir
+baris meskipun baris tersebut memuat komentar.
+\end{eulercomment}
+\begin{eulerprompt}
+>a=4; b=15; c=2; // menyelesaikan a*x^2+b*x+c=0 secara manual ...
+>D=sqrt(b^2/(a^2*4)-c/a); ...
+>-b/(2*a) + D, ...
+>-b/(2*a) - D
+\end{eulerprompt}
+\begin{euleroutput}
+  -0.138444501319
+  -3.61155549868
+\end{euleroutput}
+\eulerheading{7. Daftar Variabel}
+\begin{eulercomment}
+Gunakan perintah "listvar" untuk menampilkan semua variabel yang sudah
+didefinisikan.
+\end{eulercomment}
+\begin{eulerprompt}
+>listvar
+\end{eulerprompt}
+\begin{euleroutput}
+  tinggi              7
+  r                   1.25
+  alas                12
+  luas                42
+  x                   3
+  f                   2
+  a                   4
+  b                   15
+  c                   2
+  D                   1.73655549868123
+\end{euleroutput}
+\begin{eulercomment}
+listvar hanya menampilkan variabel buatan pengguna. EMT membedakan huruf besar
+dan kecil, sehingga variabel "d" berbeda dengan "D". Contoh berikut menampilkan
+semua unit yang berakhiran "m" dengan mencari variabel yang berisi "m\textdollar{}".
+\end{eulercomment}
+\begin{eulerprompt}
+>listvar m$
+\end{eulerprompt}
+\begin{euleroutput}
+  km$                 1000
+  cm$                 0.01
+  mm$                 0.001
+  nm$                 1853.24496
+  gram$               0.001
+  m$                  1
+  hquantum$           6.62606957e-34
+  atm$                101325
+\end{euleroutput}
+\begin{eulercomment}
+Untuk menghapus variabel tanpa memulai ulang EMT gunakan perintah "remvalue".
+\end{eulercomment}
+\begin{eulerprompt}
+>remvalue a,b,c,D
+>D
+\end{eulerprompt}
+\begin{euleroutput}
+  Variable D not found!
+  Error in:
+  D ...
+   ^
+\end{euleroutput}
+\eulerheading{8. Menampilkan Panduan}
+\begin{eulercomment}
+Panduan fungsi EMT dapat dibuka dengan menekan [F1] atau melalui menu Help -\textgreater{}
+Reference. Klik dua kali pada nama fungsi untuk membuka panduannya. EMT juga
+menyediakan fungsi bilangan acak: random(n) menghasilkan n bilangan acak uniform
+antara 0 dan 1, dan normal(n) menghasilkan n bilangan berdistribusi normal.
+Keluaran fungsi acak dapat berubah pada setiap pelaksanaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>intrandom(10,6)
+\end{eulerprompt}
+\begin{euleroutput}
+  [4,  2,  6,  2,  4,  2,  3,  2,  2,  6]
+\end{euleroutput}
+\begin{eulerprompt}
+>random(10)
+\end{eulerprompt}
+\begin{euleroutput}
+  [0.270906,  0.704419,  0.217693,  0.445363,  0.308411,  0.914541,
+  0.193585,  0.463387,  0.095153,  0.595017]
+\end{euleroutput}
+\begin{eulerprompt}
+>normal(10)
+\end{eulerprompt}
+\begin{euleroutput}
+  [-0.495418,  1.6463,  -0.390056,  -1.98151,  3.44132,  0.308178,
+  -0.733427,  -0.526167,  1.10018,  0.108453]
+\end{euleroutput}
+\eulerheading{9. Matriks dan Vektor}
+\begin{eulercomment}
+Vektor dan matriks ditulis dengan tanda kurung siku. Elemen dalam satu baris
+dipisahkan dengan koma, baris matriks dipisahkan dengan titik koma. Rentang
+bilangan dibuat dengan tanda titik dua (:).
+\end{eulercomment}
+\begin{eulerprompt}
+>v=[4,5,6,3,2,1]
+\end{eulerprompt}
+\begin{euleroutput}
+  [4,  5,  6,  3,  2,  1]
+\end{euleroutput}
+\begin{eulerprompt}
+>A=[1,2,3;4,5,6;7,8,9]
+\end{eulerprompt}
+\begin{euleroutput}
+              1             2             3 
+              4             5             6 
+              7             8             9 
+\end{euleroutput}
+\begin{eulerprompt}
+>c=1:5
+\end{eulerprompt}
+\begin{euleroutput}
+  [1,  2,  3,  4,  5]
+\end{euleroutput}
+\begin{eulerprompt}
+>w=0:0.1:1
+\end{eulerprompt}
+\begin{euleroutput}
+  [0,  0.1,  0.2,  0.3,  0.4,  0.5,  0.6,  0.7,  0.8,  0.9,  1]
+\end{euleroutput}
+\begin{eulerprompt}
+>mean(w^2)
+\end{eulerprompt}
+\begin{euleroutput}
+  0.35
+\end{euleroutput}
+\begin{eulercomment}
+Perintah mean(w\textasciicircum{}2) menghitung rata-rata kuadrat elemen-elemen vektor w.
+* 10. Bilangan Kompleks
+
+Satuan imajiner ditulis dengan huruf I kapital (ditampilkan sebagai i). Fungsi
+re(z), im(z), conj(z), arg(z), dan deg() digunakan untuk memperoleh bagian riil,
+bagian imajiner, konjugat, argumen, dan sudut dalam derajat.
+\end{eulercomment}
+\begin{eulerprompt}
+>z=2+3*I, re(z), im(z), conj(z), arg(z), deg(arg(z)), deg(arctan(3/2))
+\end{eulerprompt}
+\begin{euleroutput}
+  2+3i
+  2
+  3
+  2-3i
+  0.982793723247
+  56.309932474
+  56.309932474
+\end{euleroutput}
+\begin{eulerprompt}
+>deg(arg(I)) // 90°
+\end{eulerprompt}
+\begin{euleroutput}
+  90
+\end{euleroutput}
+\begin{eulerprompt}
+>sqrt(-1) // Error!
+\end{eulerprompt}
+\begin{euleroutput}
+  Floating point error!
+  Error in sqrt
+  Error in:
+  sqrt(-1) // Error! ...
+          ^
+\end{euleroutput}
+\begin{eulerprompt}
+>sqrt(complex(-1))
+\end{eulerprompt}
+\begin{euleroutput}
+  0+1i
+\end{euleroutput}
+\begin{eulercomment}
+EMT menganggap semua hasil perhitungan berupa bilangan riil, sehingga akar
+kuadrat -1 perlu dinyatakan dengan complex(-1) agar menghasilkan bilangan
+kompleks.
+\end{eulercomment}
+\begin{eulerprompt}
+>complex(-1), sqrt(%)
+\end{eulerprompt}
+\begin{euleroutput}
+  -1+0i 
+  0+1i
+\end{euleroutput}
+\eulerheading{11. Matematika Simbolik dengan Maxima}
+\begin{eulercomment}
+EMT melakukan perhitungan simbolik (eksak) melalui Maxima. Ekspresi simbolik
+diawali dengan tanda \&. Perintah expand menjabarkan bentuk aljabar, factor
+memfaktorkan, solve menyelesaikan persamaan, diff menghitung turunan, dan
+integrate menghitung integral.
+\end{eulercomment}
+\begin{eulerprompt}
+>&(a+b)^2
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                        2
+                                 (b + a)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&expand((a+b)^2), &factor(x^2+5*x+6)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                              2            2
+                             b  + 2 a b + a
+  
+  
+                             (x + 2) (x + 3)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&solve(a*x^2+b*x+c,x) // rumus abc
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                       2                         2
+               - sqrt(b  - 4 a c) - b      sqrt(b  - 4 a c) - b
+          [x = ----------------------, x = --------------------]
+                        2 a                        2 a
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&(a^2-b^2)/(a+b), &ratsimp(%) // ratsimp menyederhanakan pecahan
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                  2    2
+                                 a  - b
+                                 -------
+                                  b + a
+  
+  
+                                  a - b
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>10! // nilai faktorial (modus EMT)
+\end{eulerprompt}
+\begin{euleroutput}
+  3628800
+\end{euleroutput}
+\begin{eulerprompt}
+>&10! // nilai faktorial (simbolik dengan Maxima)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                 3628800
+  
+\end{euleroutput}
+\begin{eulercomment}
+Untuk menggunakan perintah Maxima secara langsung, awali dengan "::" (modus
+kompatibilitas) atau ":::" (sintaks asli Maxima; harus ada spasi setelahnya).
+\end{eulercomment}
+\begin{eulerprompt}
+>factor(1000) // faktor 1000 (EMT)
+\end{eulerprompt}
+\begin{euleroutput}
+  [2,  2,  2,  5,  5,  5]
+\end{euleroutput}
+\begin{eulerprompt}
+>:: factor(1000) // faktorisasi prima (Maxima)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                   3  3
+                                  2  5
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>:: factor(20!)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                          18  8  4  2
+                         2   3  5  7  11 13 17 19
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>::: binomial(5,2); // nilai C(5,2)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                    10
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>::: binomial(m,4); // C(m,4)=m!/(4!(m-4)!)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                        (m - 3) (m - 2) (m - 1) m
+                        -------------------------
+                                   24
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>::: trigexpand(cos(x+y)); // rumus cos(x+y)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                      cos(x) cos(y) - sin(x) sin(y)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>::: trigexpand(sin(x+y));
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                      cos(x) sin(y) + sin(x) cos(y)
+  
+\end{euleroutput}
+\begin{eulercomment}
+Untuk menyimpan ekspresi simbolik ke dalam variabel gunakan "\&=", dan untuk
+mensubstitusikan nilai gunakan "with".
+\end{eulercomment}
+\begin{eulerprompt}
+>p1 &= (x^3+1)/(x+1)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                   3
+                                  x  + 1
+                                  ------
+                                  x + 1
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&ratsimp(p1)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                 2
+                                x  - x + 1
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&p1 with x=3 // (3^3+1)/(3+1)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                    7
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&p1 with x=a+b, &ratsimp(%) // substitusi dengan variabel baru
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                      3
+                               (b + a)  + 1
+                               ------------
+                                b + a + 1
+  
+  
+                       2                  2
+                      b  + (2 a - 1) b + a  - a + 1
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&diff(p1,x) // turunan p1 terhadap x
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                2      3
+                             3 x      x  + 1
+                             ----- - --------
+                             x + 1          2
+                                     (x + 1)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>&integrate(p1,x) // integral p1 terhadap x
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                               3      2
+                            2 x  - 3 x  + 6 x
+                            -----------------
+                                    6
+  
+\end{euleroutput}
+\eulerheading{12. Tampilan LaTeX dan Perintah Maxima}
+\begin{eulercomment}
+Tampilan simbolik dapat dibuat lebih rapi dengan LaTeX (jika LaTeX terpasang)
+dengan menambahkan tanda \textdollar{} di depan tanda \& pada setiap perintah Maxima.
+\end{eulercomment}
+\begin{eulerprompt}
+>$&(a+b)^2
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+\left(b+a\right)^2
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>$&expand((a+b)^2), $&factor(x^2+5*x+6)
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+\left(x+2\right)\,\left(x+3\right)
+\]
+\end{eulerformula}
+\eulerimg{0}{images/TugasApkom2NirmalaEkaRasti25030630101-003-large.png}
+\begin{eulerprompt}
+>$&solve(a*x^2+b*x+c,x) // rumus abc
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+\left[ x=\frac{-\sqrt{b^2-4\,a\,c}-b}{2\,a} , x=\frac{\sqrt{b^2-4\,  a\,c}-b}{2\,a} \right] 
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>$&(a^2-b^2)/(a+b), $&ratsimp(%)
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+a-b
+\]
+\end{eulerformula}
+\eulerimg{0}{images/TugasApkom2NirmalaEkaRasti25030630101-006-large.png}
+\begin{eulercomment}
+Bentuk penulisan dan keluaran perintah Maxima dapat berbeda bergantung pada mode
+yang digunakan (\&, ::, atau :::). Jika suatu perintah tidak berjalan, periksa
+kembali tanda awalan dan sintaksnya.
+* 13. Latihan Soal Tambahan EMT
+
+Soal latihan tambahan mencakup perhitungan dasar, fungsi matematika, konversi
+satuan, vektor dan matriks, bilangan kompleks, serta matematika simbolik.
+
+Aritmetika: hitung 25+17, 50-23, dan 8*9.
+\end{eulercomment}
+\begin{eulerprompt}
+>25+17, 50-23, 8*9
+\end{eulerprompt}
+\begin{euleroutput}
+  42
+  27
+  72
+\end{euleroutput}
+\begin{eulercomment}
+Logaritma: hitung logaritma natural dari e\textasciicircum{}3.
+\end{eulercomment}
+\begin{eulerprompt}
+>log(E^3)
+\end{eulerprompt}
+\begin{euleroutput}
+  3
+\end{euleroutput}
+\begin{eulercomment}
+Lingkaran: hitung luas lingkaran dengan jari-jari 7 (49p ˜ 153.94).
+\end{eulercomment}
+\begin{eulerprompt}
+>r=7; pi*r^2
+\end{eulerprompt}
+\begin{euleroutput}
+  153.938040026
+\end{euleroutput}
+\begin{eulercomment}
+Fungsi kuadrat: hitung f(4) untuk f(x)=x\textasciicircum{}2+2x+1.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=4; x^2+2*x+1
+\end{eulerprompt}
+\begin{euleroutput}
+  25
+\end{euleroutput}
+\begin{eulercomment}
+Bilangan kompleks: tentukan bagian riil dan imajiner dari z=4+5i.
+\end{eulercomment}
+\begin{eulerprompt}
+>z=4+5*I; re(z), im(z)
+\end{eulerprompt}
+\begin{euleroutput}
+  4
+  5
+\end{euleroutput}
+\begin{eulercomment}
+Faktorisasi: faktorkan x\textasciicircum{}2-16.
+\end{eulercomment}
+\begin{eulerprompt}
+>&factor(x^2-16)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                             (x - 4) (x + 4)
+  
+\end{euleroutput}
+\begin{eulercomment}
+Turunan: tentukan turunan f(x)=x\textasciicircum{}3+4x\textasciicircum{}2.
+\end{eulercomment}
+\begin{eulerprompt}
+>&diff(x^3+4*x^2,x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                   2
+                                3 x  + 8 x
+  
+\end{euleroutput}
+\begin{eulercomment}
+Integral: hitung integral 3x\textasciicircum{}2 dx.
+\end{eulercomment}
+\begin{eulerprompt}
+>&integrate(3*x^2,x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                     3
+                                    x
+  
+\end{euleroutput}
+\begin{eulercomment}
+Konversi satuan: ubah 3 mil menjadi meter.
+\end{eulercomment}
+\begin{eulerprompt}
+>3miles
+\end{eulerprompt}
+\begin{euleroutput}
+  4828.032
+\end{euleroutput}
+\begin{eulercomment}
+Trigonometri: hitung nilai sin 30°.
+\end{eulercomment}
+\begin{eulerprompt}
+>sin(30°)
+\end{eulerprompt}
+\begin{euleroutput}
+  0.5
+\end{euleroutput}
+\eulerheading{14. Kesimpulan}
+\begin{eulercomment}
+Euler Math Toolbox dapat digunakan untuk berbagai kebutuhan matematika, mulai
+dari operasi aritmetika dasar, fungsi matematika, konversi satuan, pengolahan
+vektor dan matriks, bilangan kompleks, hingga perhitungan simbolik dengan
+Maxima. Penguasaan EMT dapat ditingkatkan dengan mencoba perintah secara
+langsung, membaca bantuan fungsi, serta memeriksa keluaran setiap perintah.
+\end{eulercomment}
+\end{eulernotebook}
+\end{document}

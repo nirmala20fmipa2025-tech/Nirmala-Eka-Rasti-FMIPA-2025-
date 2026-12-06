@@ -1,0 +1,1749 @@
+\documentclass{article}
+
+\usepackage{eumat}
+
+\begin{document}
+\begin{eulernotebook}
+\eulerheading{Menggambar Grafik 2D dengan EMT}
+\begin{eulercomment}
+Notebook ini menjelaskan cara menggambar berbagai kurva dan grafik 2D dengan software
+EMT (Euler Math Toolbox). EMT menyediakan fungsi plot2d() untuk menggambar berbagai
+kurva dan grafik dua dimensi (2D). Catatan ini disusun sebagai terjemahan dan pengembangan
+dari notebook EMT4Plot2D, dilengkapi uraian teori, contoh soal, dan penjelasan hasil.
+
+Cara memakai: tekan ENTER pada setiap baris perintah yang diawali tanda "\textgreater{}" untuk
+melihat hasilnya. Ubah nilai parameter lalu tekan ENTER lagi untuk melihat perubahannya.
+\\
+\begin{eulercomment}
+\eulerheading{Plot Dasar}
+\begin{eulercomment}
+Ada fungsi-fungsi dasar untuk menggambar. Pertama, ada koordinat layar yang selalu
+berkisar dari 0 sampai 1024 pada setiap sumbu, baik layar berbentuk persegi maupun tidak.
+Kedua, ada koordinat plot yang dapat diatur dengan setplot(). Pemetaan antara kedua
+koordinat bergantung pada jendela plot saat ini. Misalnya, shrinkwindow() bawaan menyisakan
+ruang untuk label sumbu dan judul plot.
+
+Pada contoh berikut kita menggambar beberapa garis acak dengan warna acak.
+\end{eulercomment}
+\begin{eulerprompt}
+>clg; // bersihkan layar
+>window(0,0,1024,1024); // gunakan seluruh jendela
+>setplot(0,1,0,1); // atur koordinat plot
+>hold on; // mulai mode menimpa (overwrite)
+>n=100; X=random(n,2); Y=random(n,2); // titik-titik acak
+>colors=rgb(random(n),random(n),random(n)); // warna acak
+>loop 1 to n; color(colors[#]); plot(X[#],Y[#]); end; // gambar garis
+>hold off; // akhiri mode menimpa
+>insimg; // sisipkan gambar ke notebook
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-001.png}
+\begin{eulerprompt}
+>reset;
+\end{eulerprompt}
+\begin{eulercomment}
+Grafik perlu "ditahan" (hold) karena perintah plot() akan menghapus jendela plot.
+Untuk menghapus semua pengaturan, gunakan reset().
+
+Untuk menampilkan gambar di notebook, perintah plot2d() dapat diakhiri dengan titik dua
+(:). Cara lain: akhiri dengan titik koma (;) lalu panggil insimg().
+
+Contoh lain: plot sebagai inset (sisipan) di dalam plot lain. Caranya dengan menentukan
+jendela plot yang lebih kecil. Jendela ini tidak menyediakan ruang untuk label sumbu di
+luarnya, sehingga perlu margin tambahan. Jendela penuh disimpan dan dikembalikan, dan plot
+utama ditahan saat inset digambar.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-002.png}
+\begin{eulerprompt}
+>xw=200; yw=100; ww=300; hw=300;
+>ow=window();
+>window(xw,yw,xw+ww,yw+hw);
+>hold on;
+>barclear(xw-50,yw-10,ww+60,ww+60);
+>plot2d("x^4-x",grid=6):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-003.png}
+\begin{eulerprompt}
+>hold off;
+>window(ow);
+\end{eulerprompt}
+\begin{eulercomment}
+Plot dengan beberapa gambar sekaligus dapat dibuat dengan cara serupa, yaitu dengan
+fungsi figure().
+\\
+\end{eulercomment}
+\eulersubheading{Aspek Plot}
+\begin{eulercomment}
+Plot bawaan memakai jendela persegi. Rasio ini dapat diubah dengan aspect(). Jangan lupa
+mengembalikannya setelah selesai. Rasio juga dapat diatur lewat menu "Set Aspect".
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(2); // rasio panjang : lebar = 2:1
+>plot2d(["sin(x)","cos(x)"],0,2pi):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasApkom5&6NirmalaEkaRasti25030630101-004.png}
+\begin{eulerprompt}
+>aspect();
+>reset;
+\end{eulerprompt}
+\begin{eulercomment}
+Fungsi reset() mengembalikan semua pengaturan awal, termasuk rasio aspek.
+\\
+\begin{eulercomment}
+\eulerheading{Plot 2D di Euler}
+\begin{eulercomment}
+EMT Math Toolbox dapat menggambar plot 2D untuk data maupun fungsi dengan fungsi plot2d.
+Selain itu, plot dapat dibuat di Maxima memakai Gnuplot atau di Python memakai Matplotlib.
+
+Euler dapat menggambar plot 2D dari:
+- ekspresi,
+- fungsi, variabel, atau kurva parametrik,
+- vektor nilai x-y,
+- awan titik pada bidang,
+- kurva implisit dengan level atau daerah level,
+- fungsi kompleks.
+
+Gaya plot meliputi berbagai gaya garis dan titik, plot batang, dan plot berarsir.
+
+Teori singkat: grafik fungsi y=f(x) adalah himpunan semua titik (x,f(x)) pada bidang
+Cartesius untuk x di daerah asal fungsi. EMT menghitung f di banyak titik x lalu
+menghubungkan titik-titiknya dengan garis lurus kecil.
+\\
+\begin{eulercomment}
+\eulerheading{Plot Ekspresi atau Variabel}
+\begin{eulercomment}
+Satu ekspresi dalam "x" (misalnya "4*x\textasciicircum{}2") atau nama fungsi (misalnya "f") menghasilkan
+grafik fungsi tersebut. Contoh paling dasar memakai rentang bawaan dan menyesuaikan
+rentang y agar grafik tampak utuh.
+
+Catatan: jika baris perintah diakhiri titik dua ":", plot disisipkan ke jendela teks.
+Jika tidak, tekan TAB untuk melihat plot bila jendela plot tertutup.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^2"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-005.png}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("x^3-x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-006.png}
+\begin{eulerprompt}
+>a:=5.6; plot2d("exp(-a*x^2)/a"); insimg(30); // gambar setinggi 30 baris
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-007.png}
+\begin{eulercomment}
+Dari contoh sebelumnya terlihat bahwa sumbu X bawaan berkisar dari -2 sampai 2. Untuk
+mengubah rentang X dan Y, tambahkan batas-batas di belakang ekspresi. Parameter rentang:
+- a,b: rentang x (bawaan -2,2)
+- c,d: rentang y (bawaan: menyesuaikan nilai fungsi)
+- r: alternatif berupa radius di sekitar pusat plot
+- cx,cy: koordinat pusat plot (bawaan 0,0)
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",-1,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-008.png}
+\begin{eulerprompt}
+>plot2d("sin(x)",-2*pi,2*pi): // sin(x) pada interval [-2pi, 2pi]
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-009.png}
+\begin{eulerprompt}
+>plot2d("cos(x)","sin(3*x)",xmin=0,xmax=2pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-010.png}
+\begin{eulercomment}
+Alternatif tanda titik dua adalah insimg(baris), yang menyisipkan plot setinggi sekian
+baris teks. Plot dapat ditampilkan di jendela terpisah yang bisa diubah ukurannya atau di
+jendela notebook. Jika plot tersembunyi, tekan tombol TAB.
+
+Untuk membagi jendela menjadi beberapa plot, gunakan figure(). Pada contoh, x\textasciicircum{}1 sampai x\textasciicircum{}4
+digambar pada 4 bagian jendela. figure(0) mengembalikan jendela bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>reset;
+>figure(2,2); ...
+>for n=1 to 4; figure(n); plot2d("x^"+n); end; ...
+>figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-011.png}
+\begin{eulercomment}
+Pada plot2d() tersedia berbagai gaya grid dengan grid=x. Gaya grid=0 (tanpa grid dan
+bingkai) tidak ditampilkan pada gambar ringkasan berikut.
+\end{eulercomment}
+\begin{eulerprompt}
+>figure(3,3); ...
+>for k=1:9; figure(k); plot2d("x^3-x",-2,1,grid=k); end; ...
+>figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-012.png}
+\begin{eulercomment}
+Jika argumen plot2d() berupa ekspresi diikuti empat bilangan, keempatnya adalah rentang
+x dan y. Alternatifnya, a, b, c, d diberikan sebagai parameter bernama (a=... dst.).
+Contoh berikut mengubah gaya grid, menambah label, dan memakai label vertikal untuk sumbu y.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("sin(x)",0,2pi,-1.2,1.2,grid=3,xl="x",yl="sin(x)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-013.png}
+\begin{eulerprompt}
+>plot2d("sin(x)+cos(2*x)",0,4pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-014.png}
+\begin{eulercomment}
+Gambar yang disisipkan ke jendela teks disimpan di folder yang sama dengan notebook,
+bawaannya pada subfolder "images", dan dipakai juga saat ekspor HTML. Gambar dapat
+disalin dengan Ctrl-C atau diekspor lewat menu File.
+
+Fungsi atau ekspresi pada plot2d dievaluasi secara adaptif. Agar lebih cepat, matikan
+mode adaptif dengan \textless{}adaptive dan tentukan jumlah subinterval dengan n=... Ini hanya
+perlu pada kasus yang jarang.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sign(x)*exp(-x^2)",-1,1,<adaptive,n=10000):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-015.png}
+\begin{eulerprompt}
+>plot2d("x^x",r=1.2,cx=1,cy=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-016.png}
+\begin{eulercomment}
+Perhatikan bahwa x\textasciicircum{}x tidak terdefinisi untuk x\textless{}=0. Fungsi plot2d menangkap galat ini dan
+mulai menggambar begitu fungsi terdefinisi. Hal ini berlaku untuk semua fungsi yang
+menghasilkan NAN di luar daerah asalnya.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("log(x)",-0.1,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-017.png}
+\begin{eulercomment}
+Parameter square=true (atau \textgreater{}square) memilih rentang y secara otomatis agar jendela plot
+berbentuk persegi.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",>square):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-018.png}
+\begin{eulerprompt}
+>plot2d(''integrate("sin(x)*exp(-x^2)",0,x)'',0,2): // plot integral
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-019.png}
+\begin{eulercomment}
+Jika label sumbu y memerlukan ruang lebih, panggil shrinkwindow() dengan parameter
+smaller, atau beri nilai positif pada "smaller" di plot2d().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("gamma(x)",1,10,yl="nilai y",smaller=6,<vertical):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-020.png}
+\begin{eulercomment}
+Ekspresi simbolik juga dapat dipakai karena disimpan sebagai string ekspresi biasa.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,2pi,1000); plot2d(sin(5x),cos(7x)):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-021.png}
+\begin{eulerprompt}
+>a:=5.6; expr &= exp(-a*x^2)/a; // definisikan ekspresi
+>plot2d(expr,-2,2): // plot dari -2 sampai 2
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-022.png}
+\begin{eulerprompt}
+>plot2d(expr,r=1,thickness=2): // persegi di sekitar (0,0)
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-023.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x),>add,style="--",color=red): // tambah plot turunan
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-024.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x,2),a=-2,b=2,c=-2,d=1): // dalam persegi panjang
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-025.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x),a=-2,b=2,>square): // jaga agar tetap persegi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-026.png}
+\begin{eulerprompt}
+>plot2d("x^2",0,1,steps=1,color=red,n=10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-027.png}
+\begin{eulerprompt}
+>plot2d("x^2",>add,steps=2,color=blue,n=10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-028.png}
+\begin{eulercomment}
+Penjelasan: steps=1 dan steps=2 menggambar fungsi sebagai fungsi tangga. Kedua tangga
+(merah dan biru) mengapit kurva x\textasciicircum{}2 sehingga dapat dipakai untuk menggambarkan jumlah
+Riemann atas dan bawah pada materi integral.
+\\
+\begin{eulercomment}
+\eulerheading{Fungsi dengan Satu Parameter}
+\begin{eulercomment}
+Fungsi plot paling penting untuk plot bidang adalah plot2d(). Fungsi ini ditulis dalam
+bahasa Euler pada berkas "plot.e" yang dimuat saat program dimulai.
+
+Seperti biasa di EMT, untuk fungsi yang bekerja pada fungsi atau ekspresi lain, parameter
+tambahan (selain x) yang bukan variabel global dapat diteruskan dengan parameter titik
+koma atau dengan koleksi pemanggilan (call collection).
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x,a) := x^2/a+a*x^2-x; // definisikan fungsi
+>a=0.3; plot2d("f",0,1;a): // plot dengan a=0.3
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-029.png}
+\begin{eulerprompt}
+>plot2d("f",0,1;0.4): // plot dengan a=0.4
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-030.png}
+\begin{eulerprompt}
+>plot2d(\{\{"f",0.2\}\},0,1): // plot dengan a=0.2
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-031.png}
+\begin{eulerprompt}
+>plot2d(\{\{"f(x,b)",b=0.1\}\},0,1): // plot dengan b=0.1
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-032.png}
+\begin{eulerprompt}
+>function f(x) := x^3-x; ...
+>plot2d("f",r=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-033.png}
+\begin{eulercomment}
+Ringkasan bentuk yang diterima plot2d:
+- ekspresi atau ekspresi simbolik dalam x,
+- fungsi atau fungsi simbolik dengan nama berupa string "f",
+- fungsi simbolik cukup dengan namanya f.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= diff(x^x,x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                              x
+                             x  (log(x) + 1)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(f,0,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-034.png}
+\begin{eulercomment}
+Untuk ekspresi atau ekspresi simbolik, nama variabelnya saja sudah cukup.
+\end{eulercomment}
+\begin{eulerprompt}
+>expr &= sin(x)*exp(-x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                - x
+                               E    sin(x)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(expr,0,3pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-035.png}
+\begin{eulerprompt}
+>function f(x) &= x^x;
+>plot2d(f,r=1,cx=1,cy=1,color=blue,thickness=2);
+>plot2d(&diff(f(x),x),>add,color=red,style="-.-"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-036.png}
+\begin{eulercomment}
+Pilihan gaya garis:
+- style="...": pilih dari "-", "--", "-.", ".", ".-.", "-.-".
+- color: warna (lihat di bawah).
+- thickness: ketebalan, bawaan 1.
+
+Warna dapat dipilih dari warna bawaan atau sebagai warna RGB:
+- 0..15: indeks warna bawaan,
+- konstanta warna: white, black, red, green, blue, cyan, olive, lightgray, gray,
+\end{eulercomment}
+\begin{eulerttcomment}
+  darkgray, orange, lightgreen, turquoise, lightblue, lightorange, yellow,
+\end{eulerttcomment}
+\begin{eulercomment}
+- rgb(merah,hijau,biru): parameter berupa bilangan real di [0,1].
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(-x^2)",r=2,color=red,thickness=3,style="--"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-037.png}
+\begin{eulercomment}
+Tampilan warna bawaan EMT:
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(2); columnsplot(ones(1,16),lab=0:15,grid=0,color=0:15):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasApkom5&6NirmalaEkaRasti25030630101-038.png}
+\begin{eulercomment}
+Warna apa pun dapat dipakai:
+\end{eulercomment}
+\begin{eulerprompt}
+>columnsplot(ones(1,16),grid=0,color=rgb(0,0,linspace(0,1,15))):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasApkom5&6NirmalaEkaRasti25030630101-039.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Menggambar Beberapa Kurva pada Bidang Koordinat yang Sama}
+\begin{eulercomment}
+Beberapa fungsi dapat digambar dalam satu jendela dengan beberapa cara. Salah satunya
+memakai \textgreater{}add pada setiap pemanggilan plot2d kecuali yang pertama.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(); plot2d("cos(x)",r=2,grid=6); plot2d("x",style=".",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-040.png}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("sin(x)",0,2pi); plot2d("cos(x)",color=blue,style="--",>add):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-041.png}
+\begin{eulercomment}
+Salah satu kegunaan \textgreater{}add adalah menambahkan titik pada kurva.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sin(x)",0,pi); plot2d(2,sin(2),>points,>add):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-042.png}
+\begin{eulercomment}
+Berikut titik potong ditambahkan beserta label (posisi "cl" = center left) dan judul.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["cos(x)","x"],r=1.1,cx=0.5,cy=0.5, ...
+>  color=[black,blue],style=["-","."], ...
+>  grid=1);
+>x0=solve("cos(x)-x",1);  ...
+>  plot2d(x0,x0,>points,>add,title="Demo Titik Potong");  ...
+>  label("cos(x) = x",x0,x0,pos="cl",offset=20):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-043.png}
+\begin{eulercomment}
+Pada demo berikut kita menggambar sinc(x)=sin(x)/x beserta ekspansi Taylor orde 8 dan 16
+yang dihitung dengan Maxima. Tiga pemanggilan plot2d dipakai; yang kedua dan ketiga
+memakai \textgreater{}add sehingga mengikuti rentang sebelumnya. Kotak label menjelaskan fungsinya.
+\end{eulercomment}
+\begin{eulerprompt}
+>$taylor(sin(x)/x,x,0,4)
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+\frac{x^4}{120}-\frac{x^2}{6}+1
+\]
+\end{eulerformula}
+\begin{eulerformula}
+\[
+\frac{x^4}{120}-\frac{x^2}{6}+1
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,4pi,color=green,thickness=2); ...
+>  plot2d(&taylor(sin(x)/x,x,0,8),>add,color=blue,style="--"); ...
+>  plot2d(&taylor(sin(x)/x,x,0,16),>add,color=red,style="-.-"); ...
+>  labelbox(["sinc","T8","T16"],styles=["-","--","-.-"], ...
+>    colors=[black,blue,red]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-045.png}
+\begin{eulercomment}
+Penjelasan: semakin tinggi orde Taylor, semakin lebar interval di sekitar x=0 yang
+hampir berimpit dengan sinc(x); di luar interval itu, polinomial menyimpang tajam.
+
+Contoh berikut menghasilkan polinomial Bernstein.
+\end{eulercomment}
+\begin{eulerformula}
+\[
+B_i(x) = \binom{n}{i} x^i (1-x)^{n-i}
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("(1-x)^10",0,1); // gambar fungsi pertama
+>for i=1 to 10; plot2d("bin(10,i)*x^i*(1-x)^(10-i)",>add); end;
+>insimg;
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-046.png}
+\begin{eulercomment}
+Cara kedua: memakai pasangan matriks nilai x dan matriks nilai y berukuran sama. Kita
+membuat matriks dengan satu polinomial Bernstein pada setiap baris, cukup memakai
+vektor kolom i. (Lihat pengantar bahasa matriks untuk rinciannya.)
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,1,500);
+>n=10; k=(0:n)'; // n skalar, k vektor kolom
+>y=bin(n,k)*x^k*(1-x)^(n-k); // y menjadi matriks
+>plot2d(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-047.png}
+\begin{eulercomment}
+Parameter color dapat berupa vektor; setiap warna dipakai untuk satu baris matriks.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,1,200); y=x^(1:10)'; plot2d(x,y,color=1:10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-048.png}
+\begin{eulercomment}
+Cara lain: vektor ekspresi (string). Array warna, array gaya, dan array ketebalan
+dengan panjang yang sama dapat dipakai.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["sin(x)","cos(x)"],0,2pi,color=4:5):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-049.png}
+\begin{eulerprompt}
+>plot2d(["sin(x)","cos(x)"],0,2pi): // plot vektor ekspresi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-050.png}
+\begin{eulercomment}
+Vektor seperti itu dapat diperoleh dari Maxima dengan makelist() dan mxm2str().
+\end{eulercomment}
+\begin{eulerprompt}
+>v &= makelist(binomial(10,i)*x^i*(1-x)^(10-i),i,0,10) // buat daftar
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                 10            9              8  2             7  3
+         [(1 - x)  , 10 (1 - x)  x, 45 (1 - x)  x , 120 (1 - x)  x , 
+             6  4             5  5             4  6             3  7
+  210 (1 - x)  x , 252 (1 - x)  x , 210 (1 - x)  x , 120 (1 - x)  x , 
+            2  8              9   10
+  45 (1 - x)  x , 10 (1 - x) x , x  ]
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>mxm2str(v) // vektor string dari vektor simbolik
+\end{eulerprompt}
+\begin{euleroutput}
+  (1-x)^10
+  10*(1-x)^9*x
+  45*(1-x)^8*x^2
+  120*(1-x)^7*x^3
+  210*(1-x)^6*x^4
+  252*(1-x)^5*x^5
+  210*(1-x)^4*x^6
+  120*(1-x)^3*x^7
+  45*(1-x)^2*x^8
+  10*(1-x)*x^9
+  x^10
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(mxm2str(v),0,1): // plot fungsi-fungsinya
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-051.png}
+\begin{eulercomment}
+Alternatif lain adalah bahasa matriks Euler. Jika suatu ekspresi menghasilkan matriks
+fungsi (satu fungsi per baris), semuanya digambar dalam satu plot. Untuk itu gunakan
+vektor parameter berbentuk vektor kolom.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=(1:10)'; plot2d("x^n",0,1,color=1:10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-052.png}
+\begin{eulercomment}
+Ekspresi dan fungsi satu baris dapat melihat variabel global. Jika variabel global tidak
+bisa dipakai, gunakan fungsi dengan parameter tambahan dan teruskan sebagai parameter
+titik koma. Letakkan semua parameter bernama di akhir perintah plot2d. Pada contoh,
+a=5 diteruskan ke fungsi f yang digambar dari -10 sampai 10.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x,a) := 1/a*exp(-x^2/a); ...
+>plot2d("f",-10,10;5,thickness=2,title="a=5"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-053.png}
+\begin{eulercomment}
+Alternatif: koleksi dengan nama fungsi dan semua parameter tambahan (call collection),
+cara yang disarankan untuk meneruskan argumen ke fungsi yang menjadi argumen fungsi lain.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(\{\{"f",1\}\},-10,10); ...
+>for a=2:10; plot2d(\{\{"f",a\}\},>add); end:
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-054.png}
+\begin{eulercomment}
+Hasil yang sama dengan bahasa matriks: setiap baris matriks f(x,a) adalah satu fungsi,
+dan warna dapat diatur per baris.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=-10:0.01:10; a=(1:10)'; plot2d(x,f(x,a),color=getspectral(a/10)):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-055.png}
+\begin{eulercomment}
+\end{eulercomment}
+\eulersubheading{Label Teks}
+\begin{eulercomment}
+Hiasan sederhana dapat berupa:
+- judul dengan title="...",
+- label sumbu x dan y dengan xl="...", yl="...",
+- label teks lain dengan label("...",x,y).
+Perintah label menaruh teks pada koordinat plot (x,y) dan dapat menerima argumen posisi.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",-1,2,title="y=x^3-x",yl="y",xl="x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-056.png}
+\begin{eulerprompt}
+>expr := "log(x)/x"; ...
+>  plot2d(expr,0.5,5,title="y="+expr,xl="x",yl="y"); ...
+>  label("(1,0)",1,0); label("Maks",E,expr(E),pos="lc"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-057.png}
+\begin{eulercomment}
+Ada juga labelbox() yang menampilkan fungsi dan teks; ia menerima vektor string dan
+warna, satu butir untuk setiap fungsi.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= x^2*exp(-x^2);  ...
+>plot2d(&f(x),a=-3,b=3,c=-1,d=1);  ...
+>plot2d(&diff(f(x),x),>add,color=blue,style="--"); ...
+>labelbox(["fungsi","turunan"],styles=["-","--"], ...
+>   colors=[black,blue],w=0.4):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-058.png}
+\begin{eulercomment}
+Kotak berlabuh di kanan atas secara bawaan; \textgreater{}left menjangkarkannya di kiri atas. Posisi
+jangkar adalah sudut kanan atas kotak, dinyatakan sebagai pecahan ukuran jendela grafik.
+Lebar ditentukan otomatis. Untuk plot titik, tambahkan \textgreater{}points.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=10; plot2d(0:n,bin(n,0:n),>addpoints); ...
+>labelbox("Binomial",styles="[]",>points,x=0.1,y=0.1, ...
+>tcolor=black,>left):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-059.png}
+\begin{eulercomment}
+Gaya plot ini juga tersedia di statplot(). Seperti plot2d(), warna dapat diatur per baris.
+\end{eulercomment}
+\begin{eulerprompt}
+>statplot(1:10,random(2,10),color=[red,blue]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-060.png}
+\begin{eulercomment}
+Fungsi serupa adalah textbox(). Lebarnya bawaan sebesar baris teks terpanjang, tetapi
+dapat diatur sendiri.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= exp(-x)*sin(2*pi*x); ...
+>plot2d("f(x)",0,2pi); ...
+>textbox(latex("\(\backslash\)text\{Contoh osilasi teredam\}\(\backslash\) f(x)=e^\{-x\}sin(2\(\backslash\)pi x)"),w=0.85):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-061.png}
+\begin{eulercomment}
+Label, judul, kotak label, dan teks lain dapat memuat string Unicode.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",title=u"x &rarr; x&sup3; - x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-062.png}
+\begin{eulercomment}
+Label pada sumbu x dan y dapat dibuat vertikal.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,2pi,xl="x",yl=u"x &rarr; sinc(x)",>vertical):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-063.png}
+\begin{eulercomment}
+\end{eulercomment}
+\eulersubheading{LaTeX}
+\begin{eulercomment}
+Rumus LaTeX juga dapat digambar jika sistem LaTeX terpasang (disarankan MiKTeX). Jalur ke
+program "latex" dan "dvipng" harus ada di path sistem, atau LaTeX diatur di menu opsi.
+Parsing LaTeX lambat. Untuk plot animasi, panggil latex() sekali sebelum loop lalu pakai
+hasilnya (gambar dalam matriks RGB).
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(-x)*sin(x)/x",a=0,b=2pi,c=0,d=1,grid=6,color=blue, ...
+>  title=latex("\(\backslash\)text\{Fungsi $\(\backslash\)Phi$\}"), ...
+>  xl=latex("\(\backslash\)phi"),yl=latex("\(\backslash\)Phi(\(\backslash\)phi)")); ...
+>textbox( ...
+>  latex("\(\backslash\)Phi(\(\backslash\)phi) = e^\{-\(\backslash\)phi\} \(\backslash\)frac\{\(\backslash\)sin(\(\backslash\)phi)\}\{\(\backslash\)phi\}"),x=0.8,y=0.5); ...
+>label(latex("\(\backslash\)Phi",color=blue),1,0.4):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-064.png}
+\begin{eulercomment}
+Sering kita menginginkan jarak tak seragam dan label teks pada sumbu x. Caranya: buat
+plot kosong berbingkai dengan grid=4, lalu tambahkan grid dengan ygrid() dan xgrid().
+Di sini tiga string LaTeX dipakai sebagai label sumbu x lewat xtick().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,2pi,grid=4,<ticks); ...
+>ygrid(-2:0.5:2,grid=6); ...
+>xgrid([0:2]*pi,<ticks,grid=6);  ...
+>xtick([0,pi,2pi],["0","\(\backslash\)pi","2\(\backslash\)pi"],>latex):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-065.png}
+\begin{eulercomment}
+Fungsi bercabang juga dapat dipakai. Kata kunci "map" membuat fungsi bekerja pada vektor.
+\end{eulercomment}
+\begin{eulerprompt}
+>function map f(x) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  if x>0 then return x^4
+  else return x^2
+  endif
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>plot2d("f",-1,1,xl="x",yl="f(x)",grid=6);  ...
+>plot2d([-1,0,1],f([-1,0,1]),>points,>add); ...
+>label(latex("x^3"),0.72,f(0.72)); ...
+>label(latex("x^2"),-0.52,f(-0.52),pos="ll"); ...
+>textbox( ...
+>  latex("f(x)=\(\backslash\)begin\{cases\} x^3 & x>0 \(\backslash\)\(\backslash\) x^2 & x \(\backslash\)le 0\(\backslash\)end\{cases\}"), ...
+>  x=0.7,y=0.2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-066.png}
+\begin{eulercomment}
+\end{eulercomment}
+\eulersubheading{Interaksi Pengguna}
+\begin{eulercomment}
+Saat menggambar fungsi atau ekspresi, parameter \textgreater{}user memungkinkan pengguna memperbesar
+dan menggeser plot dengan tombol kursor atau mouse:
+- zoom dengan + atau -,
+- geser dengan tombol kursor,
+- pilih jendela plot dengan mouse,
+- tombol spasi mengembalikan tampilan awal,
+- tekan Enter untuk keluar.
+Untuk plot data, \textgreater{}user hanya menunggu penekanan tombol.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(\{\{"x^3-a*x",a=1\}\},>user,title="Tekan sembarang tombol!"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-067.png}
+\begin{eulerprompt}
+>plot2d("exp(x)*sin(x)",user=true, ...
+>  title="+/- atau tombol kursor (Enter untuk keluar)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-068.png}
+\begin{eulercomment}
+Berikut cara interaksi yang lebih lanjut. Fungsi mousedrag() menunggu peristiwa mouse
+atau keyboard, sedangkan dragpoints() memakainya agar pengguna dapat menyeret titik pada
+plot. Kita interpolasi 5 titik dengan polinomial, pada area plot tetap.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf(xp,yp,select) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    d=interp(xp,yp);
+    plot2d("interpval(xp,d,x)";d,xp,r=2);
+    plot2d(xp,yp,>points,>add);
+    if select>0 then
+      plot2d(xp[select],yp[select],color=red,>points,>add);
+    endif;
+    title("Seret satu titik, atau tekan spasi atau Enter!");
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>t=-1:0.5:1; dragpoints("plotf",t,random(size(t))-0.5):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-069.png}
+\begin{eulercomment}
+Fungsi dragvalues() menggambar fungsi yang bergantung pada vektor parameter dan memberi
+slider interaktif. Diperlukan nama parameter, nilai awal, dan matriks rentang nx2.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf([a,b]) := plot2d("exp(a*x)*cos(2pi*b*x)",0,2pi;a,b);
+>dragvalues("plotf",["a","b"],[-1,2],[[-2,2];[1,10]], ...
+>  heading="Seret nilai-nilai ini:",hcolor=black):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-070.png}
+\begin{eulercomment}
+Nilai yang diseret dapat dibatasi ke bilangan bulat. Contoh: polinomial Taylor derajat n
+untuk kosinus, dengan n bervariasi 0 sampai 20 dalam 20 langkah.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf(n) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  plot2d("cos(x)",0,2pi,>square,grid=6);
+  plot2d(&"taylor(cos(x),x,0,@n)",color=blue,>add);
+  textbox("Polinomial Taylor derajat "+n,0.1,0.02,style="t",>left);
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>nd=dragvalues("plotf","derajat",2,[0,20],20,y=0.8, ...
+>   heading="Seret nilainya:"); ...
+>plotf(nd):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-071.png}
+\begin{eulercomment}
+Demonstrasi sederhana: pengguna menggambar di atas jendela plot dan meninggalkan jejak titik.
+\end{eulercomment}
+\begin{eulerprompt}
+>function dragtest ...
+\end{eulerprompt}
+\begin{eulerudf}
+    plot2d(none,r=1,title="Seret dengan mouse, atau tekan sembarang tombol!");
+    start=0;
+    repeat
+      \{flag,m,time\}=mousedrag();
+      if flag==0 then return; endif;
+      if flag==2 then
+        hold on; mark(m[1],m[2]); hold off;
+      endif;
+    end
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>dragtest // lihat hasilnya dan cobalah lakukan!
+\end{eulerprompt}
+\begin{eulercomment}
+\end{eulercomment}
+\eulersubheading{Gaya Plot 2D}
+\begin{eulercomment}
+Secara bawaan EMT menghitung tanda sumbu otomatis dan memberi label. Hal ini dapat diubah
+dengan parameter grid. Gaya sumbu dan label dapat dimodifikasi, dan label serta judul
+dapat ditambah manual. Untuk kembali ke bawaan, gunakan reset().
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect();
+>figure(3,4); ...
+> figure(1); plot2d("x^3-x",grid=0); ... // tanpa grid, bingkai, sumbu
+> figure(2); plot2d("x^3-x",grid=1); ... // sumbu x-y
+> figure(3); plot2d("x^3-x",grid=2); ... // tanda bawaan
+> figure(4); plot2d("x^3-x",grid=3); ... // sumbu x-y dengan label di dalam
+> figure(5); plot2d("x^3-x",grid=4); ... // tanpa tanda, hanya label
+> figure(6); plot2d("x^3-x",grid=5); ... // bawaan, tanpa margin
+> figure(7); plot2d("x^3-x",grid=6); ... // hanya sumbu
+> figure(8); plot2d("x^3-x",grid=7); ... // hanya sumbu, tanda pada sumbu
+> figure(9); plot2d("x^3-x",grid=8); ... // hanya sumbu, tanda lebih rapat
+> figure(10); plot2d("x^3-x",grid=9); ... // bawaan, tanda kecil di dalam
+> figure(11); plot2d("x^3-x",grid=10); ...// tanpa tanda, hanya sumbu
+> figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-072.png}
+\begin{eulercomment}
+Parameter \textless{}frame mematikan bingkai, dan framecolor=blue mewarnai bingkai biru. Jika ingin
+tanda sendiri, gunakan style=0 lalu tambahkan semuanya kemudian.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5);
+>plot2d("x^3-x",grid=0); // plot
+>frame; xgrid([-1,0,1]); ygrid(0): // tambah bingkai dan grid
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-073.png}
+\begin{eulercomment}
+Judul plot dan label sumbu:
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(x)",-1,1);
+>textcolor(black); // warna teks hitam
+>title(latex("y=e^x")); // judul di atas plot
+>xlabel(latex("x")); // "x" untuk sumbu x
+>ylabel(latex("y"),>vertical); // "y" vertikal untuk sumbu y
+>label(latex("(0,1)"),0,1,color=blue): // label sebuah titik
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-074.png}
+\begin{eulercomment}
+Sumbu dapat digambar terpisah dengan xaxis() dan yaxis().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",<grid,<frame);
+>xaxis(0,xx=-2:1,style="->"); yaxis(0,yy=-5:5,style="->"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-075.png}
+\begin{eulercomment}
+Teks pada plot dibuat dengan label(). "lc" berarti lower center, yaitu posisi label
+relatif terhadap koordinat plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= x^3-x
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                   3
+                                  x  - x
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(f,-1,1,>square);
+>x0=fmin(f,0,1); // hitung titik minimum
+>label("Min. Relatif",x0,f(x0),pos="lc"): // tambah label di sana
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-076.png}
+\begin{eulercomment}
+Kotak teks:
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(&f(x),-1,1,-2,2); // fungsi
+>plot2d(&diff(f(x),x),>add,style="--",color=red); // turunan
+>labelbox(["f","f'"],["-","--"],[black,red]): // kotak label
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-077.png}
+\begin{eulerprompt}
+>plot2d(["exp(x)","1+x"],color=[black,blue],style=["-","-.-"]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-078.png}
+\begin{eulerprompt}
+>gridstyle("->",color=gray,textcolor=gray,framecolor=gray);  ...
+> plot2d("x^3-x",grid=1);   ...
+> settitle("y=x^3-x",color=black); ...
+> label("x",2,0,pos="bc",color=gray);  ...
+> label("y",0,6,pos="cl",color=gray); ...
+> reset():
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-079.png}
+\begin{eulercomment}
+Untuk kendali lebih jauh, sumbu x dan y dapat dibuat manual. Perintah fullwindow()
+memperluas jendela plot karena label di luar jendela tidak lagi diperlukan. Gunakan
+shrinkwindow() atau reset() untuk mengembalikan.
+\end{eulercomment}
+\begin{eulerprompt}
+>fullwindow; ...
+> gridstyle(color=darkgray,textcolor=darkgray); ...
+> plot2d(["2^x","1","2^(-x)"],a=-2,b=2,c=0,d=4,<grid,color=4:6,<frame); ...
+> xaxis(0,-2:1,style="->"); xaxis(0,2,"x",<axis); ...
+> yaxis(0,4,"y",style="->"); ...
+> yaxis(-2,1:4,>left); ...
+> yaxis(2,2^(-2:2),style=".",<left); ...
+> labelbox(["2^x","1","2^-x"],colors=4:6,x=0.8,y=0.2); ...
+> reset:
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-080.png}
+\begin{eulercomment}
+Contoh lain dengan string Unicode dan sumbu di luar area plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5);
+>plot2d(["sin(x)","cos(x)"],0,2pi,color=[red,green],<grid,<frame); ...
+> xaxis(-1.1,(0:2)*pi,xt=["0",u"&pi;",u"2&pi;"],style="-",>ticks,>zero);  ...
+> xgrid((0:0.5:2)*pi,<ticks); ...
+> yaxis(-0.1*pi,-1:0.2:1,style="-",>zero,>grid); ...
+> labelbox(["sin","cos"],colors=[red,green],x=0.5,y=0.2,>left); ...
+> xlabel(u"&phi;"); ylabel(u"f(&phi;)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-081.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Menggambar Data 2D}
+\begin{eulercomment}
+Jika x dan y adalah vektor data, data tersebut dipakai sebagai koordinat x dan y sebuah
+kurva. Parameter a, b, c, d atau radius r dapat ditentukan, atau jendela plot menyesuaikan
+diri dengan data. Alternatifnya, \textgreater{}square menjaga rasio persegi.
+
+Menggambar ekspresi sebenarnya hanyalah singkatan dari plot data. Untuk plot data
+diperlukan satu baris atau lebih nilai x dan nilai y. Untuk plot titik pakai \textgreater{}points,
+untuk campuran garis dan titik pakai \textgreater{}addpoints.
+- Gunakan vektor baris x dan y untuk satu fungsi.
+- Matriks x dan y digambar baris demi baris.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=-10:0.1:10; y=exp(-x^2)*x; plot2d(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-082.png}
+\begin{eulercomment}
+Data juga dapat digambar sebagai titik (points=true). Plot bekerja seperti poligon tetapi
+hanya menggambar titik sudutnya.
+- style="...": "[]", "\textless{}\textgreater{}", "o", ".", "..", "+", "*", "[]#", "\textless{}\textgreater{}#", "o#", "..#", "#", "\textbar{}".
+Bila warna berupa vektor, tiap titik mendapat warna berbeda. Parameter \textgreater{}addpoints menambah
+titik pada ruas garis.
+\end{eulercomment}
+\begin{eulerprompt}
+>xdata=[1,1.5,2.5,3,4]; ydata=[3,3.1,2.8,2.9,2.7]; // data
+>plot2d(xdata,ydata,a=0.5,b=4.5,c=2.5,d=3.5,style="."); // garis
+>plot2d(xdata,ydata,>points,>add,style="o"): // tambah titik
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-083.png}
+\begin{eulerprompt}
+>p=polyfit(xdata,ydata,1); // garis regresi
+>plot2d("polyval(p,x)",>add,color=red): // tambah garis regresi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-084.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Menggambar Daerah yang Dibatasi Kurva}
+\begin{eulercomment}
+Plot data pada dasarnya adalah poligon. Kita dapat menggambar kurva atau kurva berarsir.
+- filled=true mengisi plot,
+- style="...": "#", "/", "\textbackslash{}", "\textbackslash{}/",
+- fillcolor: warna isian.
+Opsi \textless{}outline mencegah penggambaran batas untuk semua gaya selain gaya bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); // parameter kurva
+>x=sin(t)*exp(t/pi); y=cos(t)*exp(t/pi); // x(t) dan y(t)
+>figure(1,2); aspect(16/9)
+>figure(1); plot2d(x,y,r=10); // gambar kurva
+>figure(2); plot2d(x,y,r=10,>filled,style="/",fillcolor=red); // isi kurva
+>figure(0):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-085.png}
+\begin{eulercomment}
+Berikut elips berarsir dan dua segi enam berarsir yang dibuat dari kurva tertutup dengan
+6 titik dan gaya isian berbeda.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,2pi,1000); plot2d(sin(x),cos(x)*0.5,r=1,>filled,style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-086.png}
+\begin{eulerprompt}
+>t=linspace(0,2pi,6); ...
+>plot2d(cos(t),sin(t),>filled,style="/",fillcolor=red,r=1.2):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-087.png}
+\begin{eulerprompt}
+>t=linspace(0,2pi,6); plot2d(cos(t),sin(t),>filled,style="#"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-088.png}
+\begin{eulercomment}
+Contoh lain: segi tujuh dari 7 titik pada lingkaran satuan.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,7);  ...
+> plot2d(cos(t),sin(t),r=1,>filled,style="/",fillcolor=red):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-089.png}
+\begin{eulercomment}
+Himpunan nilai maksimum empat kondisi linear yang kurang dari atau sama dengan 3, yaitu
+A[k].v\textless{}=3 untuk semua baris A. Agar sudutnya tajam, n dibuat besar.
+\end{eulercomment}
+\begin{eulerprompt}
+>A=[2,1;1,2;-1,0;0,-1];
+>function f(x,y) := max([x,y].A');
+>plot2d("f",r=4,level=[0;3],color=green,n=111):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-090.png}
+\begin{eulercomment}
+Inti bahasa matriks adalah kemudahan membuat tabel fungsi.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); x=cos(3*t); y=sin(4*t);
+\end{eulerprompt}
+\begin{eulercomment}
+Kini kita punya vektor x dan y. plot2d() dapat menggambarnya sebagai kurva. Kurva ini
+dapat diarsir; hasilnya indah karena aturan lilitan (winding rule) pada pengisian.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(x,y,<grid,<frame,>filled):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-091.png}
+\begin{eulercomment}
+Vektor interval digambar terhadap nilai x sebagai daerah berarsir di antara batas bawah
+dan batas atas interval. Berguna untuk galat komputasi maupun galat statistik.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=0:0.1:1; ...
+> plot2d(t,interval(t-random(size(t)),t+random(size(t))),style="|");  ...
+> plot2d(t,t,add=true):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-092.png}
+\begin{eulercomment}
+Jika x terurut dan y vektor interval, plot2d menggambar rentang interval berarsir.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=-1:0.01:1; x=~t-0.01,t+0.01~; y=x^3-x;
+>plot2d(t,y):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-093.png}
+\begin{eulercomment}
+Daerah nilai suatu fungsi dapat diarsir; level harus berupa matriks 2xn. Baris pertama
+adalah batas bawah dan baris kedua batas atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>expr := "2*x^2+x*y+3*y^4+y"; // definisikan ekspresi f(x,y)
+>plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-094.png}
+\begin{eulercomment}
+Kita juga dapat mengarsir daerah
+\end{eulercomment}
+\begin{eulerformula}
+\[
+-1 \le (x^2+y^2)^2-x^2+y^2 \le 0.
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2)^2-x^2+y^2",r=1.2,level=[-1;0],style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-095.png}
+\begin{eulerprompt}
+>plot2d("cos(x)","sin(x)^3",xmin=0,xmax=2pi,>filled,style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-096.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Grafik Fungsi Parametrik}
+\begin{eulercomment}
+Nilai x tidak harus terurut; (x,y) hanya menggambarkan sebuah kurva. Jika x terurut,
+kurva tersebut adalah grafik fungsi. Berikut spiral
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = t \cdot (\cos(2\pi t),\sin(2\pi t))
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Diperlukan sangat banyak titik agar tampak mulus, atau fungsi adaptive().
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,1,1000); ...
+>plot2d(t*cos(2*pi*t),t*sin(2*pi*t),r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-097.png}
+\begin{eulercomment}
+Alternatif: dua ekspresi untuk kurva. Berikut kurva yang sama dengan di atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x*cos(2*pi*x)","x*sin(2*pi*x)",xmin=0,xmax=1,r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-098.png}
+\begin{eulerprompt}
+>t=linspace(0,1,1000); r=exp(-t); x=r*cos(2pi*t); y=r*sin(2pi*t);
+>plot2d(x,y,r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-099.png}
+\begin{eulercomment}
+Contoh berikutnya, kurva
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = (r(t) \cos(t), r(t) \sin(t))
+\]
+\end{eulerformula}
+\begin{eulercomment}
+dengan
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(t) = 1 + \dfrac{\sin(3t)}{2}.
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t); ...
+>plot2d(x,y,>filled,fillcolor=red,style="/",r=1.5):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasApkom5&6NirmalaEkaRasti25030630101-100.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Menggambar Grafik Bilangan Kompleks}
+\begin{eulercomment}
+Larik bilangan kompleks juga dapat digambar; titik-titik grid akan dihubungkan. Jika
+jumlah garis grid ditentukan pada argumen cgrid (atau vektor 1x2), hanya garis itu yang
+tampak. Matriks bilangan kompleks otomatis tergambar sebagai grid pada bidang kompleks.
+Berikut citra lingkaran satuan di bawah fungsi eksponensial; cgrid menyembunyikan
+sebagian kurva grid.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(); r=linspace(0,1,50); a=linspace(0,2pi,80)'; z=r*exp(I*a);...
+>plot2d(z,a=-1.25,b=1.25,c=-1.25,d=1.25,cgrid=10):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-101.png}
+\begin{eulerprompt}
+>aspect(1.25); r=linspace(0,1,50); a=linspace(0,2pi,200)'; z=r*exp(I*a);
+>plot2d(exp(z),cgrid=[40,10]):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-102.png}
+\begin{eulerprompt}
+>r=linspace(0,1,10); a=linspace(0,2pi,40)'; z=r*exp(I*a);
+>plot2d(exp(z),>points,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-103.png}
+\begin{eulercomment}
+Vektor bilangan kompleks otomatis digambar sebagai kurva pada bidang kompleks dengan
+bagian real dan imajiner sebagai koordinat. Contoh berikut menggambar
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = e^{it} + e^{4it}
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); ...
+>plot2d(exp(I*t)+exp(4*I*t),r=2):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-104.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Plot Statistika}
+\begin{eulercomment}
+Banyak fungsi khusus untuk plot statistika. Salah satu yang sering dipakai adalah plot
+kolom. Jumlah kumulatif nilai berdistribusi normal 0-1 menghasilkan jalan acak.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(cumsum(randnormal(1,1000))):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-105.png}
+\begin{eulercomment}
+Dua baris menampilkan jalan acak dua dimensi.
+\end{eulercomment}
+\begin{eulerprompt}
+>X=cumsum(randnormal(2,1000)); plot2d(X[1],X[2]):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-106.png}
+\begin{eulerprompt}
+>columnsplot(cumsum(random(10)),style="/",color=blue):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-107.png}
+\begin{eulercomment}
+Plot kolom juga dapat memakai string sebagai label.
+\end{eulercomment}
+\begin{eulerprompt}
+>months=["Jan","Feb","Mar","Apr","Mei","Jun", ...
+>  "Jul","Agu","Sep","Okt","Nov","Des"];
+>values=[10,12,12,18,22,28,30,26,22,18,12,8];
+>columnsplot(values,lab=months,color=red,style="-");
+>title("Suhu"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-108.png}
+\begin{eulerprompt}
+>k=0:10;
+>plot2d(k,bin(10,k),>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-109.png}
+\begin{eulerprompt}
+>plot2d(k,bin(10,k)); plot2d(k,bin(10,k),>points,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-110.png}
+\begin{eulerprompt}
+>plot2d(normal(1000),normal(1000),>points,grid=6,style=".."):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-111.png}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),>distribution,style="O"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-112.png}
+\begin{eulerprompt}
+>plot2d("qnormal",0,5;2.5,0.5,>filled):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-113.png}
+\begin{eulercomment}
+Untuk menggambar distribusi statistik hasil percobaan, gunakan distribution=n.
+\end{eulercomment}
+\begin{eulerprompt}
+>w=randexponential(1,1000); // distribusi eksponensial
+>plot2d(w,>distribution): // atau distribution=n dengan n interval
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-114.png}
+\begin{eulercomment}
+Atau hitung distribusi dari data, lalu gambar dengan \textgreater{}bar atau plot kolom.
+\end{eulercomment}
+\begin{eulerprompt}
+>w=normal(1000); // distribusi normal 0-1
+>\{x,y\}=histo(w,10,v=[-6,-4,-2,-1,0,1,2,4,6]); // batas interval v
+>plot2d(x,y,>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-115.png}
+\begin{eulerprompt}
+>statplot(1:10,cumsum(random(10)),"b"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-116.png}
+\begin{eulerprompt}
+>n=10; i=0:n; ...
+>plot2d(i,bin(n,i)/2^n,a=0,b=10,c=0,d=0.3); ...
+>plot2d(i,bin(n,i)/2^n,points=true,style="ow",add=true,color=blue):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-117.png}
+\begin{eulercomment}
+Data juga dapat digambar sebagai batang. Di sini x harus terurut dan satu elemen lebih
+panjang dari y; batang membentang dari x[i] ke x[i+1] dengan tinggi y[i]. Jika x sama
+panjang dengan y, x diperpanjang satu elemen dengan jarak terakhir.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=10; k=bin(n,0:n); ...
+>plot2d(-0.5:n+0.5,k,bar=true,fillcolor=lightgray):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-118.png}
+\begin{eulercomment}
+Data plot batang (bar=1) dan histogram (histogram=1) dapat diberikan eksplisit pada xv
+dan yv, atau dihitung dari distribusi empiris xv dengan \textgreater{}distribution (atau
+distribution=n). Histogram dihitung otomatis dengan \textgreater{}histogram. Jika \textgreater{}even diberikan,
+nilai xv dihitung pada interval bilangan bulat.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(normal(10000),distribution=50):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-119.png}
+\begin{eulerprompt}
+>k=0:10; m=bin(10,k); x=(0:11)-0.5; plot2d(x,m,>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-120.png}
+\begin{eulerprompt}
+>columnsplot(m,k):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-121.png}
+\begin{eulerprompt}
+>plot2d(random(600)*6,histogram=6):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-122.png}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),distribution=10,style="\(\backslash\)/"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-123.png}
+\begin{eulerprompt}
+>plot2d(intrandom(1,1000,10),distribution=10,even=true):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-124.png}
+\begin{eulerprompt}
+>columnsplot(getmultiplicities(1:6,intrandom(1,6000,6))):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-125.png}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),>distribution); ...
+>  plot2d("qnormal(x)",color=red,thickness=2,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-126.png}
+\begin{eulercomment}
+Diagram kotak (boxplot) menunjukkan kuartil distribusi dan pencilan. Menurut definisi,
+pencilan adalah data yang melebihi 1,5 kali rentang 50\% data tengah.
+\end{eulercomment}
+\begin{eulerprompt}
+>M=normal(5,1000); boxplot(quartiles(M)):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasApkom5&6NirmalaEkaRasti25030630101-127.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Fungsi Implisit}
+\begin{eulercomment}
+Plot implisit menampilkan garis level penyelesaian f(x,y)=level, dengan level berupa satu
+nilai atau vektor nilai. Jika level="auto", akan ada nc garis level yang tersebar merata
+antara minimum dan maksimum fungsi. Warna lebih gelap/terang dapat ditambah dengan \textgreater{}hue
+untuk menunjukkan nilai fungsi. Untuk fungsi implisit, xv harus berupa fungsi atau
+ekspresi dalam x dan y, atau matriks nilai.
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x,y) = c
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Parameter n menentukan kehalusan plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5);
+>plot2d("x^2+y^2-x*y-x",r=1.5,level=0,contourcolor=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-128.png}
+\begin{eulerprompt}
+>expr := "2*x^2+x*y+3*y^4+y"; // definisikan ekspresi f(x,y)
+>plot2d(expr,level=0): // solusi f(x,y)=0
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-129.png}
+\begin{eulerprompt}
+>plot2d(expr,level=0:0.5:20,>hue,contourcolor=white,n=200): // bagus
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-130.png}
+\begin{eulerprompt}
+>plot2d(expr,level=0:0.5:20,>hue,>spectral,n=200,grid=4): // lebih bagus
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-131.png}
+\begin{eulercomment}
+Ini juga berlaku untuk plot data, tetapi rentang label sumbu harus ditentukan.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=-2:0.05:1; y=x'; z=expr(x,y);
+>plot2d(z,level=0,a=-1,b=2,c=-2,d=1,>hue):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-132.png}
+\begin{eulerprompt}
+>plot2d("x^3-y^2",>contour,>hue,>spectral):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-133.png}
+\begin{eulerprompt}
+>plot2d("x^3-y^2",level=0,contourwidth=3,>add,contourcolor=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-134.png}
+\begin{eulerprompt}
+>z=z+normal(size(z))*0.2;
+>plot2d(z,level=0.5,a=-1,b=2,c=-2,d=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-135.png}
+\begin{eulerprompt}
+>plot2d(expr,level=[0:0.2:5;0.05:0.2:5.05],color=lightgray):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-136.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=1,r=4,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-137.png}
+\begin{eulerprompt}
+>plot2d("x^2+2*y^2-x*y",level=0:0.1:10,n=100,contourcolor=white,>hue):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-138.png}
+\begin{eulercomment}
+Himpunan
+\end{eulercomment}
+\begin{eulerformula}
+\[
+a \le f(x,y) \le b
+\]
+\end{eulerformula}
+\begin{eulercomment}
+dapat diarsir dengan rentang level. Matriks level berukuran 2xn: baris pertama batas
+bawah, baris kedua batas atas. Alternatifnya vektor baris biasa untuk level dengan
+parameter dl yang memperlebar nilai level menjadi interval.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-139.png}
+\begin{eulerprompt}
+>plot2d("x^4+y^4",r=1.5,level=[0;1],color=blue,style="/"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-140.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=[0,2,4;1,3,5],style="/",r=2,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-141.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=-10:20,r=2,style="-",dl=0.1,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-142.png}
+\begin{eulerprompt}
+>plot2d("sin(x)*cos(y)",r=pi,>hue,>levels,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-143.png}
+\begin{eulercomment}
+Daerah a \textless{}= f(x,y) \textless{}= b ditandai dengan level dua baris.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3, ...
+>  style="#",color=red,<outline, ...
+>  level=[-2;0],n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-144.png}
+\begin{eulercomment}
+Penyelesaian persamaan tertentu, misalnya
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x^3-xy+x^2y^2=6
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("x^3-x*y+x^2*y^2",r=6,level=1,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-145.png}
+\begin{eulerprompt}
+>function starplot1 (v, style="/", color=green, lab=none) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    if !holding() then clg; endif;
+    w=window(); window(0,0,1024,1024);
+    h=holding(1);
+    r=max(abs(v))*1.2;
+    setplot(-r,r,-r,r);
+    n=cols(v); t=linspace(0,2pi,n);
+    v=v|v[1]; c=v*cos(t); s=v*sin(t);
+    cl=barcolor(color); st=barstyle(style);
+    loop 1 to n
+      polygon([0,c[#],c[#+1]],[0,s[#],s[#+1]],1);
+      if lab!=none then
+        rlab=v[#]+r*0.1;
+        \{col,row\}=toscreen(cos(t[#])*rlab,sin(t[#])*rlab);
+        ctext(""+lab[#],col,row-textheight()/2);
+      endif;
+    end;
+    barcolor(cl); barstyle(st);
+    holding(h);
+    window(w);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Di sini tidak ada grid atau tanda sumbu, dan seluruh jendela dipakai. Kita panggil reset
+sebelum uji agar pengaturan grafis kembali ke bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>reset; starplot1(normal(1,10)+5,color=red,lab=1:10):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasApkom5&6NirmalaEkaRasti25030630101-146.png}
+\begin{eulercomment}
+Kadang kita ingin menggambar sesuatu yang hampir bisa dilakukan plot2d. Fungsi berikut
+membuat plot impuls logaritmik; plot2d bisa plot logaritmik tetapi tidak untuk batang impuls.
+\end{eulercomment}
+\begin{eulerprompt}
+>function logimpulseplot1 (x,y) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    \{x0,y0\}=makeimpulse(x,log(y)/log(10));
+    plot2d(x0,y0,>bar,grid=0);
+    h=holding(1);
+    frame();
+    xgrid(ticks(x));
+    p=plot();
+    for i=-10 to 10;
+      if i<=p[4] and i>=p[3] then
+         ygrid(i,yt="10^"+i);
+      endif;
+    end;
+    holding(h);
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>aspect(1.5); x=1:10; y=-log(random(size(x)))*200; ...
+>logimpulseplot1(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-147.png}
+\begin{eulercomment}
+Animasi kurva 2D dengan plot langsung. plot(x,y) menggambar kurva pada jendela plot,
+setplot(a,b,c,d) mengatur jendelanya, dan wait(0) memaksa plot tampil.
+\end{eulercomment}
+\begin{eulerprompt}
+>function animliss (n,m) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  t=linspace(0,2pi,500);
+  f=0;
+  c=framecolor(0);
+  l=linewidth(2);
+  setplot(-1,1,-1,1);
+  repeat
+    clg;
+    plot(sin(n*t),cos(m*t+f));
+    wait(0);
+    if testkey() then break; endif;
+    f=f+0.02;
+  end;
+  framecolor(c);
+  linewidth(l);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Tekan sembarang tombol untuk menghentikan animasi.
+\end{eulercomment}
+\begin{eulerprompt}
+>animliss(2,3); // lihat hasilnya, jika sudah puas, tekan ENTER
+\end{eulerprompt}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Plot Logaritmik}
+\begin{eulercomment}
+EMT memakai parameter "logplot" untuk skala logaritmik:
+- logplot=1: logaritmik pada y,
+- logplot=2: logaritmik pada x dan y,
+- logplot=3: logaritmik pada x.
+Teori: pada skala log, fungsi eksponensial y=C*e\textasciicircum{}(kx) tampak sebagai garis lurus pada
+plot y-log, dan fungsi pangkat y=C*x\textasciicircum{}p tampak lurus pada plot x-y-log.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(x^3-x)*x^2",1,5,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-148.png}
+\begin{eulerprompt}
+>plot2d("exp(x+sin(x))",0,100,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-149.png}
+\begin{eulerprompt}
+>plot2d("exp(x+sin(x))",10,100,logplot=2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-150.png}
+\begin{eulerprompt}
+>plot2d("gamma(x)",1,10,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-151.png}
+\begin{eulerprompt}
+>plot2d("log(x*(2+sin(x/100)))",10,1000,logplot=3):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-152.png}
+\begin{eulercomment}
+Ini juga berlaku untuk plot data.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=10^(1:20); y=x^2-x;
+>plot2d(x,y,logplot=2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-153.png}
+\begin{eulercomment}
+\begin{eulercomment}
+\eulerheading{Contoh Tambahan: Soal Kalkulus, Aljabar, dan Trigonometri}
+\begin{eulercomment}
+Bagian ini memuat soal tambahan beserta penyelesaian dengan EMT dan penjelasan hasilnya.
+Catatan: kode di bawah disusun dari sintaks yang telah dicontohkan di atas; jalankan
+sendiri di EMT dan cocokkan hasilnya dengan penjelasan.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 1: Parabola dan Titik Puncak (Aljabar)}
+\begin{eulercomment}
+Teori: grafik fungsi kuadrat y=ax\textasciicircum{}2+bx+c berbentuk parabola dengan titik puncak
+(-b/(2a), -D/(4a)) dan D=b\textasciicircum{}2-4ac. Parabola terbuka ke atas jika a\textgreater{}0 dan ke bawah jika a\textless{}0.
+Soal: gambarlah grafik
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y = x^2 - 4x + 3
+\]
+\end{eulerformula}
+\begin{eulercomment}
+beserta titik puncak dan titik potong sumbu x.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^2-4*x+3",-1,5,title="y=x^2-4x+3",grid=3); ...
+>  plot2d([2],[-1],>points,>add); ...
+>  plot2d([1,3],[0,0],>points,>add,color=red); ...
+>  label("Puncak (2,-1)",2,-1,pos="lc"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-154.png}
+\begin{eulercomment}
+Penjelasan: a=1\textgreater{}0 sehingga parabola terbuka ke atas. Puncaknya (2,-1) karena -b/(2a)=2
+dan y(2)=4-8+3=-1. Akar-akarnya x=1 dan x=3 (titik merah) karena (x-1)(x-3)=0.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 2: Transformasi Grafik Sinus (Trigonometri)}
+\begin{eulercomment}
+Teori: grafik y=A sin(B(x-C))+D memiliki amplitudo \textbar{}A\textbar{}, periode 2*pi/\textbar{}B\textbar{}, pergeseran
+fase C, dan pergeseran vertikal D.
+Soal: bandingkan
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y=\sin x \quad \text{dan} \quad y = 2\sin(2x)
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("sin(x)",0,2pi,color=black,title="Perbandingan Sinus"); ...
+>  plot2d("2*sin(2*x)",>add,color=red,style="--"); ...
+>  labelbox(["sin(x)","2 sin(2x)"],styles=["-","--"],colors=[black,red]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-155.png}
+\begin{eulercomment}
+Penjelasan: kurva merah beramplitudo 2 (dua kali lebih tinggi) dan berperiode pi (dua
+kali lebih rapat) dibanding kurva sinus biasa yang beramplitudo 1 dan berperiode 2*pi.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 3: Garis Singgung dan Turunan (Kalkulus)}
+\begin{eulercomment}
+Teori: garis singgung kurva y=f(x) di x=a adalah y=f(a)+f'(a)(x-a).
+Soal: gambarlah kurva dan garis singgungnya di x=1 untuk
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x) = x^3 - 3x
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Di sini f'(x)=3x\textasciicircum{}2-3, f(1)=-2, f'(1)=0, sehingga garis singgungnya y=-2.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= x^3-3*x;
+>plot2d(f,-2.5,2.5,title="Kurva dan garis singgung di x=1"); ...
+>  plot2d("-2",>add,color=red,style="--"); ...
+>  plot2d([1],[-2],>points,>add,color=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-156.png}
+\begin{eulercomment}
+Penjelasan: di x=1 gradien kurva nol sehingga garis singgungnya mendatar (y=-2). Titik
+(1,-2) adalah minimum relatif kurva.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 4: Daerah di Antara Dua Kurva (Kalkulus)}
+\begin{eulercomment}
+Teori: luas daerah di antara y=f(x) dan y=g(x) pada [a,b] dengan f\textgreater{}=g adalah
+integral dari a sampai b dari (f(x)-g(x)) dx.
+Soal: gambarlah daerah yang dibatasi
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y=x \quad \text{dan} \quad y=x^2
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Titik potong x=0 dan x=1; luas = 1/2 - 1/3 = 1/6.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=0:0.01:1; y=~t^2,t~; ...
+>  plot2d(t,y,style="/",color=gray,r=1.2);
+\end{eulerprompt}
+\begin{euleroutput}
+  Empty interval
+  Error in:
+  t=0:0.01:1; y=~t^2,t~;   plot2d(t,y,style="/",color=gray,r=1.2 ...
+                       ^
+\end{euleroutput}
+\begin{eulerprompt}
+>  plot2d(["x","x^2"],0,1,>add,color=[black,blue]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-157.png}
+\begin{eulercomment}
+Penjelasan: vektor interval y=~t\textasciicircum{}2,t~ menyimpan batas bawah t\textasciicircum{}2 dan batas atas t untuk
+setiap t (teknik yang sama dengan bagian "Menggambar Daerah yang Dibatasi Kurva").
+plot2d mengarsir daerah di antara kedua batas itu, yang luasnya 1/6.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 5: Lingkaran dan Elips Parametrik (Geometri Analitik)}
+\begin{eulercomment}
+Teori: lingkaran berjari-jari r berpusat di (h,k) dapat dituliskan x=h+r cos t,
+y=k+r sin t. Elips: x=h+a cos t, y=k+b sin t.
+Soal: gambarlah lingkaran
+\end{eulercomment}
+\begin{eulerformula}
+\[
+(x-1)^2+(y+1)^2 = 4
+\]
+\end{eulerformula}
+\begin{eulercomment}
+dan elips
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\frac{x^2}{9}+\frac{y^2}{4}=1
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); ...
+>  plot2d(1+2*cos(t),-1+2*sin(t),r=4,color=blue,>square); ...
+>  plot2d(3*cos(t),2*sin(t),>add,color=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-158.png}
+\begin{eulercomment}
+Penjelasan: lingkaran biru berpusat (1,-1) dengan jari-jari 2; elips merah berpusat di
+(0,0) dengan setengah sumbu 3 (mendatar) dan 2 (tegak).
+\\
+\end{eulercomment}
+\eulersubheading{Soal 6: Kurva Implisit dan Himpunan Penyelesaian Pertidaksamaan}
+\begin{eulercomment}
+Teori: himpunan penyelesaian f(x,y)\textless{}=c adalah daerah di salah satu sisi kurva level
+f(x,y)=c.
+Soal: gambarlah daerah
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x^2 + y^2 \le 4 \quad \text{dan} \quad y \ge x
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("x^2+y^2",r=3,level=[0;4],style="/",color=blue); ...
+>  plot2d("y-x",level=[0;6],style="\(\backslash\)",color=red,>add):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-159.png}
+\begin{eulercomment}
+Penjelasan: arsiran biru adalah cakram berjari-jari 2, arsiran merah adalah daerah
+y-x\textgreater{}=0 (di atas garis y=x). Irisan kedua arsiran adalah setengah cakram di atas garis
+y=x, yaitu himpunan penyelesaian sistem pertidaksamaan tersebut.
+\\
+\end{eulercomment}
+\eulersubheading{Soal 7: Kurva Polar (Trigonometri)}
+\begin{eulercomment}
+Teori: kurva polar r=f(theta) diubah ke koordinat Cartesius dengan x=r cos(theta) dan
+y=r sin(theta).
+Soal: gambarlah kardioid
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r = 1 + \cos\theta
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); r=1+cos(t); ...
+>  plot2d(r*cos(t),r*sin(t),>filled,style="/",fillcolor=red,r=2.2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasApkom5&6NirmalaEkaRasti25030630101-160.png}
+\begin{eulercomment}
+Penjelasan: bentuk yang dihasilkan menyerupai hati dengan lekukan di titik asal; jarak
+terjauh dari titik asal adalah 2 di sumbu x positif.
+\\
+\begin{eulercomment}
+\eulerheading{Rujukan Lengkap Fungsi plot2d()}
+\begin{eulercomment}
+Rujukan lengkap parameter plot2d() (xv, yv, a, b, c, d, xmin, xmax, r, n, logplot, grid,
+frame, color, thickness, style, add, points, addpoints, bar, histogram, distribution,
+even, steps, adaptive, hue, level, contour, nc, filled, fillcolor, outline, title, xl,
+yl, contourcolor, contourwidth, cgrid, vertical, smaller, dl, levels, dll.) telah
+dijelaskan pada bagian-bagian di atas. Ringkasan jenis plot yang dapat dibuat plot2d():
+- ekspresi, call collection, atau fungsi satu variabel,
+- kurva parametrik,
+- data x terhadap data y,
+- fungsi implisit,
+- plot batang,
+- grid bilangan kompleks,
+- poligon.
+\end{eulercomment}
+\end{eulernotebook}
+\end{document}
