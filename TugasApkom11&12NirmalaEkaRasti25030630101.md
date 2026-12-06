@@ -1,4 +1,5 @@
-﻿# Visualisasi dan Perhitungan Geometri dengan EMT
+{% raw %}
+# Visualisasi dan Perhitungan Geometri dengan EMT
 Euler menyediakan beberapa fungsi untuk melakukan visualisasi dan perhitungan geometri, baik
 secara numerik maupun analitik (seperti biasanya tentunya, menggunakan Maxima).
 Fungsi-fungsi untuk visualisasi dan perhitungan geometri tersebut disimpan di dalam file
@@ -593,7 +594,7 @@ $$\left[ y=\frac{-\left(2\,{\it b_1}-2\,{\it a_1}\right)\,x+{\it b_2}
 
 
 $$\left[ y=\frac{\left({\it b_2}-{\it a_2}\right)\,x-{\it a_1}\,
- {\it b_2}+{\it a_2}\,{\it b_1}}{{\it b_1}-{\it a_1}} \right] $$Perhatikan hasil kali gradien garis g dan h adalah:
+ {\it b_2}+{\it a_2}\,{\it b_1} } { {\it b_1}-{\it a_1} } \right] $$Perhatikan hasil kali gradien garis g dan h adalah:
 
 
 Artinya kedua garis tegak lurus.
@@ -2946,3 +2947,4 @@ AB=AD=5, CB=CD=12, sudut di B dan D siku-siku, sehingga A, B, C, D terletak pada
 
     6.5
 
+{% endraw %}
