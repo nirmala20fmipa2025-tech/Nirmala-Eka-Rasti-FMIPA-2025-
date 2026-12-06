@@ -1,4 +1,5 @@
-﻿# Pendahuluan dan Pengenalan Cara Kerja Euler Math Toolbox
+{% raw %}
+# Pendahuluan dan Pengenalan Cara Kerja Euler Math Toolbox
 Nama: Nirmala Eka Rasti
 NIM: 25030630101
 Kelas: Matematika F
@@ -789,3 +790,4 @@ Maxima. Penguasaan EMT dapat ditingkatkan dengan mencoba perintah secara
 langsung, membaca bantuan fungsi, serta memeriksa keluaran setiap perintah.
 
 
+{% endraw %}
