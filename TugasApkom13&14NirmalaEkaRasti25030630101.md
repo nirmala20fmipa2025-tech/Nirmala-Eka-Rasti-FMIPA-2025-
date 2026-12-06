@@ -1,4 +1,5 @@
-﻿# EMT untuk Statistika
+{% raw %}
+# EMT untuk Statistika
 Catatan Praktikum Euler Math Toolbox (EMT): Statistika Deskriptif, Distribusi, Uji Hipotesis, Regresi, dan Simulasi
 
 
@@ -3062,3 +3063,4 @@ intrandom, normal, randexponential | Pembangkit bilangan acak
 Catatan: hasil (keluaran) perintah tidak disertakan di notebook ini; tekan ENTER pada setiap perintah untuk menghasilkannya.
 
 
+{% endraw %}
