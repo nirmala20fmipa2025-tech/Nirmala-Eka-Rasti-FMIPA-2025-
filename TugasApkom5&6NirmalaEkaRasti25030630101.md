@@ -1,4 +1,5 @@
-﻿# Menggambar Grafik 2D dengan EMT
+{% raw %}
+# Menggambar Grafik 2D dengan EMT
 Notebook ini menjelaskan cara menggambar berbagai kurva dan grafik 2D dengan software
 EMT (Euler Math Toolbox). EMT menyediakan fungsi plot2d() untuk menggambar berbagai
 kurva dan grafik dua dimensi (2D). Catatan ini disusun sebagai terjemahan dan pengembangan
@@ -1868,3 +1869,4 @@ dijelaskan pada bagian-bagian di atas. Ringkasan jenis plot yang dapat dibuat pl
 - poligon.
 
 
+{% endraw %}
