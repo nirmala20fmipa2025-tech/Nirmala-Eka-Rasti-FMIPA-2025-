@@ -1,4 +1,5 @@
-﻿# EMT untuk Perhitungan Aljabar
+{% raw %}
+# EMT untuk Perhitungan Aljabar
 Pada notebook ini Anda belajar menggunakan EMT untuk melakukan berbagai perhitungan
 terkait dengan materi atau topik dalam Aljabar. Kegiatan yang harus Anda lakukan
 adalah sebagai berikut:
@@ -4119,3 +4120,4 @@ potong grafik dengan sumbu-x; (3) hasil numerik EMT berupa hampiran desimal (sek
 12 digit), sedangkan hasil simbolik Maxima bersifat eksak.
 
 
+{% endraw %}
