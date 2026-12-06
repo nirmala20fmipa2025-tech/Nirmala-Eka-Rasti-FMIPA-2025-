@@ -1,4 +1,5 @@
-﻿# Catatan Kalkulus dengan EMT
+{% raw %}
+# Catatan Kalkulus dengan EMT
 Nama: ...   NIM: ...
 
 
@@ -1324,3 +1325,4 @@ $$\pi\,\int_{0}^{4}{x\;dx}=8\,\pi$$Soal 8. latex: \sum_{k=1}^{\infty}\frac{1}{k(
 
 
 $$\sum_{k=0}^{\infty }{\frac{1}{2^{k}}}=2$$
+{% endraw %}
